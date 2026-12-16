@@ -24,8 +24,20 @@ class _HomeScreenState extends State<HomeScreen> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(22, 22, 22, 140),
           sliver: SliverList.list(children: [
-            const Text('NimeID', style: TextStyle(fontSize: 32,
-              fontWeight: FontWeight.w900, letterSpacing: -1.2)),
+            Row(children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/nimeid_icon.jpg',
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Text('NimeID', style: TextStyle(fontSize: 32,
+                fontWeight: FontWeight.w900, letterSpacing: -1.2)),
+            ]),
             const SizedBox(height: 5),
             const Text('Temukan dunia anime favoritmu',
               style: TextStyle(color: AppColors.muted)),
