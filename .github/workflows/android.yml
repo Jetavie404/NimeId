@@ -56,10 +56,11 @@ jobs:
           done
           awk '/Variant: debug/{debug=1} debug && /SHA1:/{print "- Debug SHA-1: `" $2 "`"; debug=0}' signing-report.txt | tee -a "$GITHUB_STEP_SUMMARY"
           grep -q 'SHA1:' signing-report.txt
-      - name: Build debug APK
-        run: flutter build apk --debug --dart-define=OMNIFY_BASE_URL=https://anime.omnifylabs.sbs --dart-define=OMNIFY_APP_ID=app_d835a1b90130
-      - name: Upload APK
+      - name: Build optimized release APKs
+        run: flutter build apk --release --split-per-abi --dart-define=OMNIFY_BASE_URL=https://anime.omnifylabs.sbs --dart-define=OMNIFY_APP_ID=app_d835a1b90130
+      - name: Upload optimized APKs
         uses: actions/upload-artifact@v4
         with:
-          name: nimeid-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: nimeid-release-apks
+          path: build/app/outputs/flutter-apk/app-*-release.apk
+          if-no-files-found: error
