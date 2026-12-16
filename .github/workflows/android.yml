@@ -42,7 +42,17 @@ jobs:
       - name: Generate Android debug SHA-1
         run: |
           cd android
-          ./gradlew :app:signingReport | tee signing-report.txt
+          for attempt in 1 2 3 4 5; do
+            if ./gradlew :app:signingReport --no-daemon --refresh-dependencies 2>&1 | tee signing-report.txt; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "Gradle signingReport failed after 5 attempts."
+              exit 1
+            fi
+            echo "Gradle dependency request failed; retrying in $((attempt * 20)) seconds..."
+            sleep $((attempt * 20))
+          done
           awk '/Variant: debug/{debug=1} debug && /SHA1:/{print "- Debug SHA-1: `" $2 "`"; debug=0}' signing-report.txt | tee -a "$GITHUB_STEP_SUMMARY"
           grep -q 'SHA1:' signing-report.txt
       - name: Build debug APK
