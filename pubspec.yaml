@@ -22,5 +22,14 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
 flutter:
   uses-material-design: true
+  assets:
+    - assets/nimeid_icon.jpg
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/nimeid_icon.jpg
+  adaptive_icon_background: "#08090E"
+  adaptive_icon_foreground: assets/nimeid_icon.jpg
