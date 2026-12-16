@@ -28,6 +28,11 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: flutter analyze
+      - name: Generate Android debug SHA-1
+        run: |
+          cd android
+          ./gradlew :app:signingReport | tee signing-report.txt
+          awk '/Variant: debug/{debug=1} debug && /SHA1:/{print "- Debug SHA-1: `" $2 "`"; debug=0}' signing-report.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Build debug APK
         run: flutter build apk --debug --dart-define=OMNIFY_BASE_URL=https://anime.omnifylabs.sbs
       - name: Upload APK
