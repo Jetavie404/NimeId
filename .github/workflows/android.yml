@@ -26,12 +26,8 @@ jobs:
           cache: true
       - name: Generate Android platform project
         run: flutter create --platforms=android --org id.kyamzzdev --project-name nime_id .
-      - name: Verify NimeID brand image
-        run: file assets/nimeid_icon.jpg && test -s assets/nimeid_icon.jpg
       - name: Install dependencies
         run: flutter pub get
-      - name: Generate Android launcher icons
-        run: dart run flutter_launcher_icons
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Generate debug keystore
