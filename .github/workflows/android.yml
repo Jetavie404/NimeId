@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'lib/**'
+      - 'assets/**'
       - 'test/**'
       - 'pubspec.yaml'
       - '.github/workflows/android.yml'
@@ -25,8 +26,15 @@ jobs:
           cache: true
       - name: Generate Android platform project
         run: flutter create --platforms=android --org id.kyamzzdev --project-name nime_id .
+      - name: Restore NimeID brand image
+        run: |
+          mkdir -p assets
+          base64 --decode assets/nimeid_icon.jpg.base64 > assets/nimeid_icon.jpg
+          file assets/nimeid_icon.jpg
       - name: Install dependencies
         run: flutter pub get
+      - name: Generate Android launcher icons
+        run: dart run flutter_launcher_icons
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Generate debug keystore
@@ -43,7 +51,7 @@ jobs:
         run: |
           cd android
           for attempt in 1 2 3 4 5; do
-            if ./gradlew :app:signingReport --no-daemon --refresh-dependencies 2>&1 | tee signing-report.txt; then
+            if ./gradlew :app:signingReport --no-daemon 2>&1 | tee signing-report.txt; then
               break
             fi
             if [ "$attempt" -eq 5 ]; then
@@ -56,7 +64,7 @@ jobs:
           awk '/Variant: debug/{debug=1} debug && /SHA1:/{print "- Debug SHA-1: `" $2 "`"; debug=0}' signing-report.txt | tee -a "$GITHUB_STEP_SUMMARY"
           grep -q 'SHA1:' signing-report.txt
       - name: Build debug APK
-        run: flutter build apk --debug --dart-define=OMNIFY_BASE_URL=https://anime.omnifylabs.sbs
+        run: flutter build apk --debug --dart-define=OMNIFY_BASE_URL=https://anime.omnifylabs.sbs --dart-define=OMNIFY_APP_ID=app_d835a1b90130
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
