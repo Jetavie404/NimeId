@@ -1,0 +1,37 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android platform project
+        run: flutter create --platforms=android --org id.kyamzzdev --project-name nime_id .
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Build debug APK
+        run: flutter build apk --debug --dart-define=OMNIFY_BASE_URL=https://anime.omnifylabs.sbs
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nimeid-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
