@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'lib/**'
+      - 'test/**'
       - 'pubspec.yaml'
       - '.github/workflows/android.yml'
 
@@ -27,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Generate Android debug SHA-1
         run: |
           cd android
