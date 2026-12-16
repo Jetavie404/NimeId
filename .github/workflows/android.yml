@@ -29,11 +29,22 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: flutter analyze --no-fatal-infos
+      - name: Generate debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias AndroidDebugKey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
       - name: Generate Android debug SHA-1
         run: |
           cd android
           ./gradlew :app:signingReport | tee signing-report.txt
-          awk '/Variant: debug/{debug=1} debug && /SHA1:/{print "- Debug SHA-1: `" $2 "`"; debug=0}' signing-report.txt >> "$GITHUB_STEP_SUMMARY"
+          awk '/Variant: debug/{debug=1} debug && /SHA1:/{print "- Debug SHA-1: `" $2 "`"; debug=0}' signing-report.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -q 'SHA1:' signing-report.txt
       - name: Build debug APK
         run: flutter build apk --debug --dart-define=OMNIFY_BASE_URL=https://anime.omnifylabs.sbs
       - name: Upload APK
